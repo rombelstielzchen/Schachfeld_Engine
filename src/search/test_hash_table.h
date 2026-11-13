@@ -12,6 +12,7 @@ class CTestHashTable {
    public:
     static bool test_everything(); 
    private:
+    static bool test_entry_found();
     static bool test_sizes();
     static bool test_resizing();
     static bool test_lookup();
@@ -19,5 +20,6 @@ class CTestHashTable {
     static bool test_may_overwrite();
     static bool test_root_node_after_search();
     static bool test_on_new_game();
+    static bool test_calculated_deep_enough();
 };
 

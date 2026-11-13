@@ -25,22 +25,34 @@ int CSearch::alpha_beta_negamax(int const remaining_depth, int const distance_to
     assert(remaining_depth >= 0);
     assert(distance_to_root > 0);
     assert(alpha <= beta);
-    [[maybe_unused]] int root_evaluation = board.evaluator.evaluate();
     if (remaining_depth <= 0) {
         // No negamax-negation here. We did not yet make a move; still same side to act
         return quiescence_negamax(QUIESCENCE_DEPTH, distance_to_root, alpha, beta);
     }
+    [[maybe_unused]] int const root_evaluation = board.evaluator.evaluate();
     int best_score = SCORE_TECHNICAL_MIN;
     CMoveGenerator move_generator;
     move_generator.generate_all();
     if (move_generator.move_list.king_capture_on_list()) {
         return SCORE_ENEMY_KING_CAPTURED;
     }
+    THashKey const my_hash = board.get_hash();
     profiling.increment(0, "get hash-key");
-    THashKey my_hash = board.get_hash();
-    SMove hash_move = hash_table.get_best_move(my_hash);
-    profiling.increment_if(1, hash_move != NULL_MOVE, "hash found");
-    if (hash_move != NULL_MOVE) {
+    if (hash_table.entry_found(my_hash)) {
+        profiling.increment(1, "hash found");
+        // TODO: move upwards to save quiescence-search?
+        // TODO: save results of quiescence too? (but be careful, undefined bestmove
+        // TODI: Detect repetitions
+        if (hash_table.calculated_deep_enough(my_hash, remaining_depth)) {
+            profiling.increment(8, "calculated_deep_enough");
+            int old_value = hash_table.calculated_result(my_hash);
+            if (score_causes_beta_cutoff(old_value, beta)) {
+                profiling.increment(9, "beta_cutoff by hash");
+                return old_value;
+            }
+        }
+        SMove hash_move = hash_table.get_best_move(my_hash);
+        assert(hash_move != NULL_MOVE);
         profiling.increment_if(2,  move_generator.move_list.move_on_list(hash_move), "hash-move on list");
         move_generator.move_list.integrate_hash_move(hash_move);
     }
@@ -72,7 +84,8 @@ int CSearch::alpha_beta_negamax(int const remaining_depth, int const distance_to
                 search_statistics.add_nodes(j + 1);
                 killer_heuristic.store_killer(distance_to_root, move_candidate);
                 profiling.increment(3, "storing hash (great!)");
-                hash_table.store_best_move(move_candidate, my_hash, distance_to_root);
+                // TODO: remaining_depth - 1!!!?
+                hash_table.store_best_move(my_hash, move_candidate, candidate_score, distance_to_root, remaining_depth);
                 return candidate_score;
             }
             best_score = candidate_score;
@@ -87,7 +100,8 @@ int CSearch::alpha_beta_negamax(int const remaining_depth, int const distance_to
     assert((best_move != NULL_MOVE) || (n_moves == 0));
     if (best_move != NULL_MOVE) {
         assert(move_in_range(best_move));
-        hash_table.store_best_move(best_move, my_hash, distance_to_root);
+        // TODO: remaining_depth - 1?
+        hash_table.store_best_move(my_hash, best_move, best_score, distance_to_root, remaining_depth);
         profiling.increment(4, "storing hash (\"best\")");
     }
     if (best_score != SCORE_OWN_KING_WILL_GET_CAPTURED) {

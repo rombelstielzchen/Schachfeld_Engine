@@ -10,20 +10,25 @@
 
 constexpr size_t minimum_hash_MB = 1;
 constexpr size_t maximum_hash_MB = 1024;
-
 constexpr size_t ONE_EGABYTE = 1000000;
 static_assert(ONE_EGABYTE < (1 << 20));
 static_assert(ONE_EGABYTE > (1 << 19));
 
 typedef size_t THashKey; 
 
-// TODO: pragma pack
+#pragma pack(push)
+#pragma pack(1)
+
 typedef struct {
     THashKey hash_key;
     int distance_to_root;
+    int calculated_remaining_depth_in_plies;
     SMove best_move;
+    int evaluation;
     bool binary_age;
 } SHashEntry;
+
+#pragma pack(pop)
 
 class CHashTable {
     friend class CTestHashTable;
@@ -32,8 +37,11 @@ class CHashTable {
     ~CHashTable();
   public:
     void clear_all_memory();
-    void store_best_move(const SMove &best_move, const THashKey hash_key, const int distance_to_root);
+    bool entry_found(THashKey hash_key) const;
+    int calculated_result(THashKey hash_key) const;
+    void store_best_move(const THashKey hash_key, const SMove &best_move, const int evaluation, const int distance_to_root, int calculated_remaining_depth_in_plies);
     SMove get_best_move(THashKey hash_key) const;
+    bool calculated_deep_enough(THashKey hash_key, int desired_depth) const;
     void set_size(size_t n_mega_bytes);
     void show_hash(const THashKey hash_key) const;
     int hash_full_permill() const;

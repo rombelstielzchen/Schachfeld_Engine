@@ -12,17 +12,21 @@ constexpr THashKey initial_dummy_hash_key = 3141;
 constexpr int initial_dummy_distance_to_root = 999;
 constexpr bool initial_binary_age = false;
 
+// TODO: switch to C++ 20 one day
 constexpr SHashEntry initial_entry = { 
     initial_dummy_hash_key, 
     initial_dummy_distance_to_root, 
+    /* .calculated_remaining_depth_in_plies = */ 0,
     NULL_MOVE,
+    /* .evaluation = */ 0,
     initial_binary_age
 }; 
 
 bool operator ==(const SHashEntry &a, const SHashEntry &b) {
     return ((a.hash_key == b.hash_key)
         && (a.distance_to_root == b.distance_to_root)
-        && (a.best_move == b.best_move));
+        && (a.best_move == b.best_move)
+        && (a.evaluation == b.evaluation));
 }
 
 inline void CHashTable::increment_age() {
@@ -92,9 +96,7 @@ void CHashTable::clear_all_memory() {
     [[maybe_unused]] constexpr int somewhere_in_the_middle = 17;
     assert(somewhere_in_the_middle <= last_index());
     assert(data[somewhere_in_the_middle] == initial_entry);
-    reset_statistics();
 }
-
 
 inline bool CHashTable::is_older_entry(const THashKey hash_key) const {
     //TODO: switch from key to index?
@@ -116,17 +118,22 @@ inline bool CHashTable::may_overwrite(const THashKey hash_key, int distance_to_r
     return (hash_key == existing_entry.hash_key);
 }
 
-void CHashTable::store_best_move(const SMove &best_move, const THashKey hash_key, const int distance_to_root) {
+void CHashTable::store_best_move(const THashKey hash_key, const SMove &best_move, const int evaluation, const int distance_to_root, int calculated_remaining_depth_in_plies) {
     assert(move_in_range(best_move));
+    [[maybe_unused]] constexpr int heuristic_max_depth_for_debugging = 64;
     assert(distance_to_root >= 0);
-    assert(distance_to_root < initial_dummy_distance_to_root);
-    const size_t index = hash_index(hash_key);
+    assert(distance_to_root <= heuristic_max_depth_for_debugging);
+    assert(calculated_remaining_depth_in_plies > 0);
+    assert(calculated_remaining_depth_in_plies <= heuristic_max_depth_for_debugging);
+    size_t const index = hash_index(hash_key);
     SHashEntry &existing_entry = data[index];
     if (may_overwrite(hash_key, distance_to_root, existing_entry)) {
         data[index].hash_key = hash_key;
         data[index].distance_to_root = distance_to_root;
+        data[index].calculated_remaining_depth_in_plies = calculated_remaining_depth_in_plies;
        data[index].binary_age = binary_age;
         data[index].best_move = best_move;
+        data[index].evaluation = evaluation;
         ++successful_write_attempts;
     } else {
         ++failed_write_attempts;
@@ -144,6 +151,8 @@ void CHashTable::show_hash(const THashKey hash_key) const {
     info = "distance_to_root: " + std::to_string(data[index].distance_to_root);
     CUciProtocol::send_info(info);
     info = "best_move:        " + move_as_text(get_best_move(hash_key));
+    CUciProtocol::send_info(info);
+    info = "evaluation:       " + std::to_string(calculated_result(hash_key));
     CUciProtocol::send_info(info);
     info = "age:              " + std::to_string(data[index].binary_age);;
     CUciProtocol::send_info(info);
@@ -170,5 +179,24 @@ int CHashTable::hash_full_permill() const {
 void CHashTable::on_new_search() {
     increment_age();
     reset_statistics();
+}
+
+bool CHashTable::calculated_deep_enough(THashKey hash_key, int desired_depth) const {
+    assert(desired_depth > 0);
+    size_t index = hash_index(hash_key);
+    assert(data[index].hash_key == hash_key);
+    return (data[index].calculated_remaining_depth_in_plies >= desired_depth);
+
+}
+
+bool CHashTable::entry_found(THashKey hash_key) const {
+    size_t index = hash_index(hash_key);
+    return (data[index].hash_key == hash_key);
+}
+
+int CHashTable::calculated_result(THashKey hash_key) const {
+    assert(entry_found(hash_key));
+    int index = hash_index(hash_key);
+    return data[index].evaluation;
 }
 
