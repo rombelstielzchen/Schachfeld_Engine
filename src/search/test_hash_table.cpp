@@ -28,6 +28,7 @@ bool CTestHashTable::test_everything() {
     EXPECT(test_root_node_after_search());
     EXPECT(test_on_new_game());
     EXPECT(test_calculated_deep_enough());
+    // TODO: test the various forms of storing
     return true;
 }
 
@@ -55,7 +56,7 @@ bool CTestHashTable::test_resizing() {
 bool CTestHashTable::test_lookup() {
     TEST_FUNCTION();
     EXPECT(hash_table.get_best_move(g_hash_key) != g_g1f3);
-    hash_table.store_best_move(g_hash_key, g_g1f3, g_evaluation, g_distance_to_root, g_remaining_depth);
+    hash_table.store_great_cutoff_result(g_hash_key, g_g1f3, g_evaluation, g_distance_to_root, g_remaining_depth);
     EXPECT(hash_table.get_best_move(g_hash_key) == g_g1f3);
     return true;
 }
@@ -67,8 +68,8 @@ bool CTestHashTable::test_lookup_after_resizing() {
     constexpr THashKey another_key = 987654321;
     EXPECT(hash_table.get_best_move(small_key) != g1h3);
     EXPECT(hash_table.get_best_move(another_key) != g1h3);
-    hash_table.store_best_move(small_key, g1h3, g_evaluation, g_distance_to_root, g_remaining_depth);
-    hash_table.store_best_move(another_key, g1h3, g_evaluation, g_distance_to_root, g_remaining_depth);
+    hash_table.store_great_cutoff_result(small_key, g1h3, g_evaluation, g_distance_to_root, g_remaining_depth);
+    hash_table.store_great_cutoff_result(another_key, g1h3, g_evaluation, g_distance_to_root, g_remaining_depth);
     EXPECT(hash_table.get_best_move(small_key) == g1h3);
     EXPECT(hash_table.get_best_move(another_key) == g1h3);
     hash_table.set_size(2);
@@ -83,8 +84,8 @@ bool CTestHashTable::test_may_overwrite() {
     constexpr SMove best_move = { G1, F3, MOVE_TYPE_NORMAL, EMPTY_SQUARE, 0 };
     constexpr int g_score = 177;
     constexpr bool binary_age = false;
-    constexpr SHashEntry hash_entry = { g_hash_key, g_distance_to_root, g_remaining_depth, best_move, g_score, binary_age };
-    hash_table.store_best_move(g_hash_key, best_move, g_evaluation, 0, 42);
+    constexpr SHashEntry hash_entry = { g_hash_key, g_distance_to_root, g_remaining_depth, best_move, g_score, false, binary_age };
+    hash_table.store_great_cutoff_result(g_hash_key, best_move, g_evaluation, 0, 42);
     constexpr size_t different_key = 3623626;
     constexpr int smaller_distance_to_root = g_distance_to_root - 1;
     EXPECT(hash_table.may_overwrite(different_key, smaller_distance_to_root, hash_entry));
@@ -121,7 +122,7 @@ bool CTestHashTable::test_on_new_game() {
 bool CTestHashTable::test_calculated_deep_enough() {
     TEST_FUNCTION();
     board.set_start_position();
-    hash_table.store_best_move(g_hash_key, g_g1f3, g_evaluation, g_distance_to_root, g_remaining_depth);
+    hash_table.store_great_cutoff_result(g_hash_key, g_g1f3, g_evaluation, g_distance_to_root, g_remaining_depth);
     EXPECT(hash_table.calculated_deep_enough(g_hash_key, g_remaining_depth));
     EXPECT(hash_table.calculated_deep_enough(g_hash_key, g_remaining_depth - 1));
     EXPECT(hash_table.calculated_deep_enough(g_hash_key, g_remaining_depth + 1) == false);
@@ -132,7 +133,7 @@ bool CTestHashTable::test_entry_found() {
     TEST_FUNCTION();
     THashKey random_key = 123;
     EXPECT(hash_table.entry_found(random_key) == false);
-    hash_table.store_best_move(random_key, g_g1f3, g_evaluation, g_distance_to_root, g_remaining_depth);
+    hash_table.store_great_cutoff_result(random_key, g_g1f3, g_evaluation, g_distance_to_root, g_remaining_depth);
     EXPECT(hash_table.entry_found(random_key));
     return true;
 }

@@ -19,6 +19,7 @@ constexpr SHashEntry initial_entry = {
     /* .calculated_remaining_depth_in_plies = */ 0,
     NULL_MOVE,
     /* .evaluation = */ 0,
+    /* is_cutoff_result = */ false,
     initial_binary_age
 }; 
 
@@ -118,7 +119,7 @@ inline bool CHashTable::may_overwrite(const THashKey hash_key, int distance_to_r
     return (hash_key == existing_entry.hash_key);
 }
 
-void CHashTable::store_best_move(const THashKey hash_key, const SMove &best_move, const int evaluation, const int distance_to_root, int calculated_remaining_depth_in_plies) {
+inline void CHashTable::store(const THashKey hash_key, const SMove &best_move, const int evaluation, bool is_cutoff_result, const int distance_to_root, int calculated_remaining_depth_in_plies) {
     assert(move_in_range(best_move));
     [[maybe_unused]] constexpr int heuristic_max_depth_for_debugging = 64;
     assert(distance_to_root >= 0);
@@ -126,14 +127,43 @@ void CHashTable::store_best_move(const THashKey hash_key, const SMove &best_move
     assert(calculated_remaining_depth_in_plies > 0);
     assert(calculated_remaining_depth_in_plies <= heuristic_max_depth_for_debugging);
     size_t const index = hash_index(hash_key);
+    data[index].hash_key = hash_key;
+    data[index].distance_to_root = distance_to_root;
+    data[index].calculated_remaining_depth_in_plies = calculated_remaining_depth_in_plies;
+    data[index].binary_age = binary_age;
+    data[index].best_move = best_move;
+    data[index].evaluation = evaluation;
+    data[index].is_cutoff_result = is_cutoff_result;
+}
+
+void CHashTable::store_great_cutoff_result(const THashKey hash_key, const SMove &best_move, const int evaluation, const int distance_to_root, int calculated_remaining_depth_in_plies) {
+    size_t const index = hash_index(hash_key);
     SHashEntry &existing_entry = data[index];
     if (may_overwrite(hash_key, distance_to_root, existing_entry)) {
-        data[index].hash_key = hash_key;
-        data[index].distance_to_root = distance_to_root;
-        data[index].calculated_remaining_depth_in_plies = calculated_remaining_depth_in_plies;
-       data[index].binary_age = binary_age;
-        data[index].best_move = best_move;
-        data[index].evaluation = evaluation;
+        store(hash_key, best_move, evaluation, true, distance_to_root, calculated_remaining_depth_in_plies);
+        ++successful_write_attempts;
+    } else {
+        ++failed_write_attempts;
+    }
+}
+
+void CHashTable::store_mediocre_allnode_result(const THashKey hash_key, const SMove &best_move, const int evaluation, const int distance_to_root, int calculated_remaining_depth_in_plies) {
+    size_t const index = hash_index(hash_key);
+    SHashEntry &existing_entry = data[index];
+    if (may_overwrite(hash_key, distance_to_root, existing_entry)) {
+        store(hash_key, best_move, evaluation, false, distance_to_root, calculated_remaining_depth_in_plies);
+        ++successful_write_attempts;
+    } else {
+        ++failed_write_attempts;
+    }
+}
+
+void CHashTable::store_quiescence_result(const THashKey hash_key, const int evaluation, const int distance_to_root) {
+    size_t const index = hash_index(hash_key);
+    SHashEntry &existing_entry = data[index];
+    // TODO: different may_overwrite for less valuable quiescence
+    if (may_overwrite(hash_key, distance_to_root, existing_entry)) {
+        store(hash_key, NULL_MOVE, evaluation, false, distance_to_root, 0);
         ++successful_write_attempts;
     } else {
         ++failed_write_attempts;

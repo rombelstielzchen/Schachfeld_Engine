@@ -25,6 +25,7 @@ typedef struct {
     int calculated_remaining_depth_in_plies;
     SMove best_move;
     int evaluation;
+    bool is_cutoff_result;
     bool binary_age;
 } SHashEntry;
 
@@ -39,7 +40,11 @@ class CHashTable {
     void clear_all_memory();
     bool entry_found(THashKey hash_key) const;
     int calculated_result(THashKey hash_key) const;
-    void store_best_move(const THashKey hash_key, const SMove &best_move, const int evaluation, const int distance_to_root, int calculated_remaining_depth_in_plies);
+  public:
+    void store_great_cutoff_result(const THashKey hash_key, const SMove &best_move, const int evaluation, const int distance_to_root, int calculated_remaining_depth_in_plies);
+    void store_mediocre_allnode_result(const THashKey hash_key, const SMove &best_move, const int evaluation, const int distance_to_root, int calculated_remaining_depth_in_plies);
+    void store_quiescence_result(const THashKey hash_key, const int evaluation, const int distance_to_root);
+  public:
     SMove get_best_move(THashKey hash_key) const;
     bool calculated_deep_enough(THashKey hash_key, int desired_depth) const;
     void set_size(size_t n_mega_bytes);
@@ -49,6 +54,7 @@ class CHashTable {
     // Increment the age of new entries *exactly* once per search. Threading!
     void on_new_search();
   private:
+    void store(const THashKey hash_key, const SMove &best_move, const int evaluation, bool is_cutoff_result, const int distance_to_root, int calculated_remaining_depth_in_plies);
     size_t n_possible_entries(size_t size_in_bytes) const;
     size_t n_current_entries() const;
     size_t hash_index(const THashKey key) const;

@@ -207,7 +207,8 @@ SMove CIterativeDeepening::search_fixed_depth(int depth) {
             board.move_maker.unmake_move();
             assert(board.get_fen_position() == root_position);
             constexpr int no_distance_to_root = 0;
-            hash_table.store_best_move(my_hash, best_move, best_score, no_distance_to_root, depth);
+            // TODO: allnode at the root-node below?
+            hash_table.store_great_cutoff_result(my_hash, best_move, best_score, no_distance_to_root, depth);
             // TODO:  below still needed with hashing?
             search_statistics.set_best_move(best_move, best_score);
         } else {
