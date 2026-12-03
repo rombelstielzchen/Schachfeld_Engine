@@ -24,6 +24,7 @@
 #ifndef DEBUG_LOG_ENABLE
 
 #define  SWITCH_DEBUG_ON(discarded_bool);
+#define DEBUG_LOCATION()
 #define DEBUG_MESSAGE(discarded_text)
 #define DEBUG_METHOD()
 #define DEBUG_VALUE_OF(discarded_object)
@@ -39,6 +40,8 @@
 #include <time.h>
 
 #define SWITCH_DEBUG_ON(on_off) { rombel::switch_debug_on(on_off); }
+
+#define DEBUG_LOCATION() { DEBUG_MESSAGE(__FILE__, ":", __LINE__); }
 
 #define DEBUG_MESSAGE(...) { rombel::message(__VA_ARGS__); }
 

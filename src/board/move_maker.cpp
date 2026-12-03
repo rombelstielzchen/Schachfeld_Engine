@@ -13,8 +13,8 @@
 #include "../technical_functions/string_tokenizer.h"
 #include "../universal_chess_interface/uci_protocol.h"
 
-constexpr int min_length_of_repetition = 4;
-constexpr int max_number_of_null_moves = 1;
+constexpr size_t min_length_of_repetition = 4;
+constexpr size_t max_number_of_null_moves = 1;
 
 CMoveMaker::CMoveMaker() {
     reset_history();

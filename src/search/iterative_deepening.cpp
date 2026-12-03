@@ -15,10 +15,12 @@
 constexpr int64_t minimum_search_depth = 1;
 
 CIterativeDeepening::CIterativeDeepening() {
+        DEBUG_METHOD();
     reset();
 }
 
 void CIterativeDeepening::reset() {
+        DEBUG_METHOD();
     // Needs to be called on every new search
     mate_found = false;
     search_statistics.reset_all();
@@ -27,6 +29,7 @@ void CIterativeDeepening::reset() {
 /*** Public search-interface below ****/
 
 SMove CIterativeDeepening::search_depth(int64_t depth) {
+        DEBUG_METHOD();
     reset();
     assert(depth >= 0);
     depth = std::max(depth,  minimum_search_depth);
@@ -156,7 +159,7 @@ SMove CIterativeDeepening::search_iterative() {
 }
 
 SMove CIterativeDeepening::search_fixed_depth(int depth) {
-        //DEBUG_METHOD();
+        DEBUG_METHOD();
     // Top-level search
     //   * managing alpha-beta-windows, but no cutoffs here ("all-node")
     //   * Sorting and reusing the move-list, therefore...
@@ -189,7 +192,7 @@ SMove CIterativeDeepening::search_fixed_depth(int depth) {
         constexpr int distance_to_first_children = 1;
         assert(is_valid_alpha_beta_window(alpha_beta_window));
         // Careful here, once the window becomes asymmetric in the future
-        int const candidate_score = -search.alpha_beta_negamax(depth - 1, distance_to_first_children, -alpha_beta_window.beta, -alpha_beta_window.alpha); 
+        int const candidate_score = -search.alpha_beta_negamax__entry_point(depth - 1, distance_to_first_children, -alpha_beta_window.beta, -alpha_beta_window.alpha); 
         if (DOBB_DOBB_DOBB_the_gui_wants_us_to_stop_stop_stop) {
             // Break HERE. Do not update bestmove based on potentially crappy data
             board.move_maker.unmake_move();

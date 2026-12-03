@@ -212,7 +212,7 @@ void CHashTable::on_new_search() {
 }
 
 bool CHashTable::calculated_deep_enough(THashKey hash_key, int desired_depth) const {
-    assert(desired_depth > 0);
+    assert(desired_depth >= 0);
     size_t index = hash_index(hash_key);
     assert(data[index].hash_key == hash_key);
     return (data[index].calculated_remaining_depth_in_plies >= desired_depth);

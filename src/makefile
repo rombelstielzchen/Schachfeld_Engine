@@ -384,7 +384,7 @@ build_summary:
 	@echo "=============================="
 	@ls -o engine
 
-.PHONY: "clean
+.PHONY: clean
 clean:
 	make semi_clean
 	make exe_clean

@@ -161,10 +161,12 @@
 <clCompile Include="../evaluator/knowledge/virtual_expert.cpp"/>
 <clCompile Include="../evaluator/oracle.cpp"/>
 <clCompile Include="../evaluator/piece_square_value_tables.cpp"/>
+<clCompile Include="../evaluator/scores.cpp"/>
 <clCompile Include="../evaluator/test_evaluator.cpp"/>
 <clCompile Include="../evaluator/test_oracle.cpp"/>
 <clCompile Include="../evaluator/test_piece_square_value_tables.cpp"/>
 <clCompile Include="../evaluator/test_psv_modifiers.cpp"/>
+<clCompile Include="../evaluator/test_scores.cpp"/>
 <clCompile Include="../main.cpp"/>
 <clCompile Include="../move_generator/move.cpp"/>
 <clCompile Include="../move_generator/move_generator.cpp"/>
@@ -187,7 +189,6 @@
 <clCompile Include="../search/hash_table.cpp"/>
 <clCompile Include="../search/iterative_deepening.cpp"/>
 <clCompile Include="../search/killer_heuristics.cpp"/>
-<clCompile Include="../search/mate_score.cpp"/>
 <clCompile Include="../search/root_node_list.cpp"/>
 <clCompile Include="../search/search.cpp"/>
 <clCompile Include="../search/search_statistics.cpp"/>
@@ -241,12 +242,13 @@
 <clInclude Include="../evaluator/knowledge/virtual_expert.h"/>
 <clInclude Include="../evaluator/oracle.h"/>
 <clInclude Include="../evaluator/piece_square_value_tables.h"/>
-<clInclude Include="../evaluator/score_constants.h"/>
+<clInclude Include="../evaluator/scores.h"/>
 <clInclude Include="../evaluator/testcases_evaluator.h"/>
 <clInclude Include="../evaluator/test_evaluator.h"/>
 <clInclude Include="../evaluator/test_oracle.h"/>
 <clInclude Include="../evaluator/test_piece_square_value_tables.h"/>
 <clInclude Include="../evaluator/test_psv_modifiers.h"/>
+<clInclude Include="../evaluator/test_scores.h"/>
 <clInclude Include="../move_generator/move.h"/>
 <clInclude Include="../move_generator/move_generator.h"/>
 <clInclude Include="../move_generator/move_list.h"/>
@@ -265,7 +267,6 @@
 <clInclude Include="../search/hash_table.h"/>
 <clInclude Include="../search/iterative_deepening.h"/>
 <clInclude Include="../search/killer_heuristics.h"/>
-<clInclude Include="../search/mate_score.h"/>
 <clInclude Include="../search/root_node_list.h"/>
 <clInclude Include="../search/search.h"/>
 <clInclude Include="../search/search_statistics.h"/>

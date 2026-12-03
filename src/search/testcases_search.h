@@ -58,8 +58,6 @@ const std::vector<STestcaseSearch> testcases_search = {
     { 2, "c8d8", "rrrQRRR b" },
     { 2, "b8c8", "RRnq/2k4K w" },
     { 2, "c6b6", "B/1B/1pQ/3b/4b w" },
-
-    //!!!
     // Former bug: counter-attacks in check
     { 4, "h8g8", "5q1k/1q3pp1/8/8/8/8/7Q/K6R b" },
     // Avoid stalemate

@@ -284,7 +284,7 @@ sub test_12 {
 
 sub test_13 {
     # Testing extra tokens
-    send_message('gaga gaga ?');
+    send_message('testing extra tokens gaga gaga ?');
     EXPECT("    * 'quit' or 'x'to terminate");
 }
 

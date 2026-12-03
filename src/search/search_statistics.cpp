@@ -90,7 +90,9 @@ void CSearchStatistics::log_branching_factors() const {
     assert(nodes_total > nodes_at_start_of_current_depth);
     double branching_factor = static_cast<double>(nodes_for_this_iteration()) / nodes_at_start_of_current_depth;
     assert(branching_factor > 0);
-    ///assert((branching_factor >= 1) || DOBB_DOBB_DOBB_the_gui_wants_us_to_stop_stop_stop);
+    // Branching-factor may be < 1, in case of DOBB_DOBB_DOBB_the_gui_wants_us_to_stop_stop_stop
+    // and due to hash-table (result-recycling and move-ordering) 
+    // Therefore no assert
     std::string message = "branching_factor: " + std::to_string(branching_factor);
     CUciProtocol::send_info(message);
 }

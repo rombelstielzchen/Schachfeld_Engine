@@ -21,6 +21,10 @@ constexpr bool CSearch::score_causes_beta_cutoff(int const score, int const beta
     return (score >= beta);
 }
 
+int CSearch::alpha_beta_negamax__entry_point(int const remaining_depth, int const distance_to_root, int alpha, int const beta) {
+    return alpha_beta_negamax(remaining_depth, distance_to_root, alpha, beta);
+}
+
 int CSearch::alpha_beta_negamax(int const remaining_depth, int const distance_to_root, int alpha, int const beta) {
     assert(remaining_depth >= 0);
     assert(distance_to_root > 0);
@@ -29,7 +33,7 @@ int CSearch::alpha_beta_negamax(int const remaining_depth, int const distance_to
     profiling.increment(0, "get hash-key");
     if (remaining_depth <= 0) {
         // No negamax-negation here. We did not yet make a move; still same side to act
-        int quiescence_evaluation = quiescence_negamax(QUIESCENCE_DEPTH, distance_to_root, alpha, beta);
+        int quiescence_evaluation = quiescence_negamax_entry_point(QUIESCENCE_DEPTH, distance_to_root, alpha, beta);
         // TODO: store quiescence-rsult, maybe depending on hash-fulll
         ///hash_table.store_quiescence_result(my_hash, quiescence_evaluation, distance_to_root);
         return quiescence_evaluation;
@@ -79,7 +83,7 @@ int CSearch::alpha_beta_negamax(int const remaining_depth, int const distance_to
         } else {
             // TODO: one of the 2 calls to quiescense might be superfluous.
             // This might change with fractional deepening
-            candidate_score = -quiescence_negamax(QUIESCENCE_DEPTH, distance_to_root + 1, -beta, -alpha);
+            candidate_score = -quiescence_negamax_entry_point(QUIESCENCE_DEPTH, distance_to_root + 1, -beta, -alpha);
         }
         board.move_maker.unmake_move();
         if (candidate_score > best_score) {
@@ -117,7 +121,7 @@ int CSearch::alpha_beta_negamax(int const remaining_depth, int const distance_to
     return SCORE_STALEMATE;
 }
 
-int CSearch::quiescence_negamax(int const remaining_depth, int const distance_to_root, int alpha, int const beta) {
+int CSearch::quiescence_negamax_entry_point(int const remaining_depth, int const distance_to_root, int alpha, int const beta) {
     assert(remaining_depth > 0);
     assert(distance_to_root > 0);
     assert(alpha <= beta);
@@ -159,7 +163,8 @@ int CSearch::quiescence_negamax_recursive_no_stalemate_detection(int const remai
         board.move_maker.make_move(move_candidate);
         int candidate_score;
         if (remaining_depth > 1) {
-            candidate_score = -quiescence_negamax(remaining_depth - 1, distance_to_root + 1, -beta, -alpha);
+                // TODO: _recursive below?
+            candidate_score = -quiescence_negamax_entry_point(remaining_depth - 1, distance_to_root + 1, -beta, -alpha);
         } else {
             candidate_score = static_exchange_evaluation_negamax(move_candidate.target, -beta, -alpha);
         }
@@ -225,7 +230,8 @@ int CSearch::alpha_beta_minimax(int remaining_depth, int distance_to_root, SAlph
     return -score;
 }
 
-int CSearch::quiescence_minimax(int const remaining_depth, int const distance_to_root, SAlphaBetaWindow alpha_beta_window) {
+///int CSearch::quiescence_minimax(int const remaining_depth, int const distance_to_root, SAlphaBetaWindow alpha_beta_window) {
+/*int CSearch::quiescence_negamax_entry_point(int const remaining_depth, int const distance_to_root, int alpha, int const beta) {
     if (board.get_side_to_move() == WHITE_PLAYER) {
         int const score = quiescence_negamax(remaining_depth, distance_to_root, alpha_beta_window.alpha, alpha_beta_window.beta);
         return score;
@@ -233,7 +239,7 @@ int CSearch::quiescence_minimax(int const remaining_depth, int const distance_to
     assert(board.get_side_to_move() == BLACK_PLAYER);
     int const score = quiescence_negamax(remaining_depth, distance_to_root, -alpha_beta_window.beta, -alpha_beta_window.alpha);
     return -score;
-}
+}*/
 
 int CSearch::static_exchange_evaluation_minimax(const SSquare &target_square, const SAlphaBetaWindow alpha_beta_window) {
     assert(square_in_range(target_square));
