@@ -15,22 +15,17 @@
 #include "../technical_functions/profiling.h"
 #include "../universal_chess_interface/command_interface.h"
 
+// TODO: remove as parameter
 constexpr int QUIESCENCE_DEPTH = 31;
 
 constexpr bool CSearch::score_causes_beta_cutoff(int const score, int const beta) const {
     return (score >= beta);
 }
 
-int CSearch::alpha_beta_negamax__entry_point(int const remaining_depth, int const distance_to_root, int alpha, int const beta) {
-    return alpha_beta_negamax(remaining_depth, distance_to_root, alpha, beta);
-}
-
-int CSearch::alpha_beta_negamax(int const remaining_depth, int const distance_to_root, int alpha, int const beta) {
-    assert(remaining_depth >= 0);
+int CSearch::alpha_beta_negamax__entry_point(int const remaining_depth, int const distance_to_root, int const alpha, int const beta) {
     assert(distance_to_root > 0);
     assert(alpha <= beta);
-    THashKey const my_hash = board.get_hash();
-    profiling.increment(0, "get hash-key");
+    // TODO: hash-handling maybe here, in case we hash top-level quiescence
     if (remaining_depth <= 0) {
         // No negamax-negation here. We did not yet make a move; still same side to act
         int quiescence_evaluation = quiescence_negamax_entry_point(QUIESCENCE_DEPTH, distance_to_root, alpha, beta);
@@ -38,31 +33,44 @@ int CSearch::alpha_beta_negamax(int const remaining_depth, int const distance_to
         ///hash_table.store_quiescence_result(my_hash, quiescence_evaluation, distance_to_root);
         return quiescence_evaluation;
     }
-    [[maybe_unused]] int const root_evaluation = board.evaluator.evaluate();
-    int best_score = SCORE_TECHNICAL_MIN;
+    return alpha_beta_negamax(remaining_depth, distance_to_root, alpha, beta);
+}
+
+int CSearch::alpha_beta_negamax(int const remaining_depth, int const distance_to_root, int alpha, int const beta) {
+    assert(remaining_depth > 0);
+    assert(distance_to_root > 0);
+    assert(alpha <= beta);
+    // TODO: Logically hash should be looked up before move-generation, 
+    // but this causes NULL_MOVE-assertions later-on ???
     CMoveGenerator move_generator;
     move_generator.generate_all();
     if (move_generator.move_list.king_capture_on_list()) {
+        // TODO: store result, if we handle hash before illegalpositions 
+        // Unclear: szotr which remaining depth?
+        //!!!assert(score_causes_beta_cutoff(SCORE_ENEMY_KING_CAPTURED, beta));
         return SCORE_ENEMY_KING_CAPTURED;
     }
+    THashKey const my_hash = board.get_hash();
+    profiling.increment(0, "get hash-key");
     if (hash_table.entry_found(my_hash)) {
         profiling.increment(1, "hash found");
-        // TODO: move upwards to save quiescence-search?
         // TODO: save results of quiescence too? (but be careful, undefined bestmove
         // TODO: Detect repetitions
         if (hash_table.calculated_deep_enough(my_hash, remaining_depth)) {
             profiling.increment(8, "calculated_deep_enough");
-            int old_value = hash_table.calculated_result(my_hash);
+            int const old_value = hash_table.calculated_result(my_hash);
             if (score_causes_beta_cutoff(old_value, beta)) {
                 profiling.increment(9, "beta_cutoff by hash");
                 return old_value;
             }
         }
-        SMove hash_move = hash_table.get_best_move(my_hash);
+        SMove const hash_move = hash_table.get_best_move(my_hash);
         assert(hash_move != NULL_MOVE);
         profiling.increment_if(2,  move_generator.move_list.move_on_list(hash_move), "hash-move on list");
         move_generator.move_list.integrate_hash_move(hash_move);
     }
+    [[maybe_unused]] int const root_evaluation = board.evaluator.evaluate();
+    int best_score = SCORE_TECHNICAL_MIN;
     int const n_moves = move_generator.move_list.list_size();
     SMove move_candidate;
     SMove best_move = NULL_MOVE;
@@ -138,8 +146,8 @@ int CSearch::quiescence_negamax_entry_point(int const remaining_depth, int const
     }
     best_score = quiescence_negamax_recursive_no_stalemate_detection(remaining_depth, distance_to_root, alpha, beta);
     // Quiescence assumes, that both players can stand pat / "sit out" if all else fails.
-    // Therefore no mate and stalemate scores possible.
-///!!!    assert(abs(best_score) < SCORE_KING);
+    // Therefore stalemate scores possible.
+    // Mate score possible however, if the last regular move was illegal.
     return best_score;
 }
 

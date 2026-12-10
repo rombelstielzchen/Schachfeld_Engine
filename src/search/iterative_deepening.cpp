@@ -89,14 +89,6 @@ SMove CIterativeDeepening::search_time(
 SMove CIterativeDeepening::search_common_entry_point() {
     reset();
     root_node_list.generate_moves();
-    /*!!!
-    if (move_generator.move_list.king_capture_on_list()) {
-        // This should happen only in case of some test-cases
-        SMove king_capture = move_generator.move_list.get_next__best_capture();
-        assert(move_in_range(king_capture));
-        assert(king_capture.potential_gain > SCORE_HALF_KING);
-        return king_capture;
-    }*/
     if (root_node_list.only_one_legal_move()  && !depth_control.infinite_depth()) {
         return root_node_list.only_move();
     }

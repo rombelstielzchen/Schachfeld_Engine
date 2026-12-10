@@ -10,7 +10,7 @@
 class CSearch {
     friend class CTestSearch;
   public:
-    int alpha_beta_negamax__entry_point(int const remaining_depth, int const distance_to_root, int alpha, int const beta);
+    int alpha_beta_negamax__entry_point(int const remaining_depth, int const distance_to_root, int const alpha, int const beta);
   private:
     int alpha_beta_negamax(int const remaining_depth, int const distance_to_root, int alpha, int const beta);
   private:
