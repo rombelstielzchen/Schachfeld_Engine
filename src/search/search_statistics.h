@@ -8,11 +8,11 @@
 #include "../move_generator/move.h"
 #include "../technical_functions/standard_headers.h"
 
-typedef struct {
+struct SHistoricBestMove {
     int depth;
     SMove move;
     int score;
-} SHistoricBestMove;
+};
 
 class CSearchStatistics {
     friend class CTestStatistics;

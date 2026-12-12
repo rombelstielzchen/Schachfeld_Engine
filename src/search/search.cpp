@@ -70,7 +70,7 @@ int CSearch::alpha_beta_negamax(int const remaining_depth, int const distance_to
         move_generator.move_list.integrate_hash_move(hash_move);
     }
     [[maybe_unused]] int const root_evaluation = board.evaluator.evaluate();
-    int best_score = SCORE_TECHNICAL_MIN;
+    int best_score = SCORE_TECHNICAL_MIN; // SCORE_OWN_KING_WILL_GET_CAPTURED!!!
     int const n_moves = move_generator.move_list.list_size();
     SMove move_candidate;
     SMove best_move = NULL_MOVE;
@@ -89,8 +89,6 @@ int CSearch::alpha_beta_negamax(int const remaining_depth, int const distance_to
             assert(alpha <= beta); 
             candidate_score = -alpha_beta_negamax(remaining_depth - 1, distance_to_root + 1, -beta, -alpha);
         } else {
-            // TODO: one of the 2 calls to quiescense might be superfluous.
-            // This might change with fractional deepening
             candidate_score = -quiescence_negamax_entry_point(QUIESCENCE_DEPTH, distance_to_root + 1, -beta, -alpha);
         }
         board.move_maker.unmake_move();
@@ -99,7 +97,6 @@ int CSearch::alpha_beta_negamax(int const remaining_depth, int const distance_to
                 search_statistics.add_nodes(j + 1);
                 killer_heuristic.store_killer(distance_to_root, move_candidate);
                 profiling.increment(3, "storing hash (great!)");
-                // TODO: remaining_depth - 1!!!?
                 hash_table.store_great_cutoff_result(my_hash, move_candidate, candidate_score, distance_to_root, remaining_depth);
                 return candidate_score;
             }
@@ -115,8 +112,6 @@ int CSearch::alpha_beta_negamax(int const remaining_depth, int const distance_to
     assert((best_move != NULL_MOVE) || (n_moves == 0));
     if (best_move != NULL_MOVE) {
         assert(move_in_range(best_move));
-        // TODO: remaining_depth - 1?
-        // !!! TODO: store outside loop? !!!
         hash_table.store_mediocre_allnode_result(my_hash, best_move, best_score, distance_to_root, remaining_depth);
         profiling.increment(4, "storing hash (\"best\")");
     }
@@ -142,6 +137,7 @@ int CSearch::quiescence_negamax_entry_point(int const remaining_depth, int const
     move_generator.generate_captures();
     if (move_generator.move_list.king_capture_on_list()) {
         // Last move of regular search was  illegal.
+        //!!!assert(score_causes_beta_cutoff(SCORE_ENEMY_KING_CAPTURED, beta));
         return SCORE_ENEMY_KING_CAPTURED;
     }
     best_score = quiescence_negamax_recursive_no_stalemate_detection(remaining_depth, distance_to_root, alpha, beta);
@@ -163,7 +159,7 @@ int CSearch::quiescence_negamax_recursive_no_stalemate_detection(int const remai
     move_generator.generate_captures();
     int const n_moves = move_generator.move_list.list_size();
     for (int j = 0; j < n_moves; ++j) {
-        SMove move_candidate = move_generator.move_list.get_next__best_capture();
+        SMove const move_candidate = move_generator.move_list.get_next__best_capture();
         assert(is_null_move(move_candidate) == false);
         assert(move_in_range(move_candidate));
         assert(is_any_capture(move_candidate));
@@ -191,7 +187,7 @@ int CSearch::quiescence_negamax_recursive_no_stalemate_detection(int const remai
     return best_score;
 }
 
-int CSearch::static_exchange_evaluation_negamax(const SSquare &target_square, int alpha, int const beta) {
+int CSearch::static_exchange_evaluation_negamax(SSquare const &target_square, int alpha, int const beta) {
     assert(square_in_range(target_square));
     assert(alpha <= beta);
     int const initial_score = board.evaluator.nega_score(); 
@@ -201,7 +197,7 @@ int CSearch::static_exchange_evaluation_negamax(const SSquare &target_square, in
     alpha = std::max(alpha, initial_score);
     CMoveGenerator move_generator;
     move_generator.generate_recaptures(target_square);
-    SMove recapture = move_generator.move_list.get_least_valuable_aggressor();
+    SMove const recapture = move_generator.move_list.get_least_valuable_aggressor();
     if (is_null_move(recapture)) {
         return initial_score;
     }
@@ -261,10 +257,10 @@ int CSearch::static_exchange_evaluation_minimax(const SSquare &target_square, co
     return -score;
 }
 
-int CSearch::search_position(const std::string fen_position, int remaining_depth) {
+int CSearch::search_position(std::string const fen_position, int const remaining_depth) {
     assert(fen_position != "");
     assert(remaining_depth >= 0);
-    bool valid_position = board.set_fen_position(fen_position);
+    bool const valid_position = board.set_fen_position(fen_position);
     if (!valid_position) {
         return SCORE_TECHNICAL_MIN;
     }

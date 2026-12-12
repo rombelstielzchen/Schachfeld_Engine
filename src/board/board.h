@@ -31,7 +31,7 @@ constexpr int N_CASTLING_DIRECTIONS_LS_ls = 4;
 #pragma pack(push)
 #pragma pack(1)
 
-typedef struct {
+struct SPrintableBoardState {
     // Using std::array instead of old-style C arrays.
     // Advantages:
     //   * std::arrays know their size and check memory-access in debug-mode
@@ -48,7 +48,7 @@ typedef struct {
    char eng_passeng_file;
     char final_newline;
     char terminating_null;
-} SPrintableBoardState;
+};
 
 #pragma pack(pop)
 

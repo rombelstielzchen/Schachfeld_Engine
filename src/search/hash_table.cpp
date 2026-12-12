@@ -136,7 +136,7 @@ inline void CHashTable::store(const THashKey hash_key, const SMove &best_move, c
     data[index].is_cutoff_result = is_cutoff_result;
 }
 
-void CHashTable::store_great_cutoff_result(const THashKey hash_key, const SMove &best_move, const int evaluation, const int distance_to_root, int calculated_remaining_depth_in_plies) {
+void CHashTable::store_great_cutoff_result(THashKey const hash_key, SMove const &best_move, int const evaluation, int const distance_to_root, int const calculated_remaining_depth_in_plies) {
     size_t const index = hash_index(hash_key);
     SHashEntry &existing_entry = data[index];
     if (may_overwrite(hash_key, distance_to_root, existing_entry)) {
@@ -219,12 +219,12 @@ bool CHashTable::calculated_deep_enough(THashKey hash_key, int desired_depth) co
 
 }
 
-bool CHashTable::entry_found(THashKey hash_key) const {
+bool CHashTable::entry_found(THashKey const hash_key) const {
     size_t index = hash_index(hash_key);
     return (data[index].hash_key == hash_key);
 }
 
-int CHashTable::calculated_result(THashKey hash_key) const {
+int CHashTable::calculated_result(THashKey const hash_key) const {
     assert(entry_found(hash_key));
     int index = hash_index(hash_key);
     return data[index].evaluation;

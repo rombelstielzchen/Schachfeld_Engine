@@ -6,6 +6,7 @@
 #include"test_search.h"
 #include "testcases_search.h"
 #include "testcases_static_exchange_evaluation.h"
+#include "hash_table.h"
 #include "iterative_deepening.h"
 #include "search.h"
 #include "../board/board.h"
@@ -176,6 +177,7 @@ bool CTestSearch::test_position(const STestcaseSearch &testcase) {
     CTEST << "Expecting: " << testcase.expected_move << "\n";
     SILENT_EXPECT(board.set_fen_position(testcase.fen_position));
     assert((board.evaluator.nega_score()) < SCORE_HALF_KING);
+    hash_table.clear_all_memory();
     CIterativeDeepening searcher;
     SMove best_move = searcher.search_depth(testcase.depth);
     CTEST << "Searching: " << testcase.fen_position << "\n";

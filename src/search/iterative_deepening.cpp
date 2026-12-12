@@ -38,14 +38,14 @@ SMove CIterativeDeepening::search_depth(int64_t depth) {
     return best_move;
 }
 
-SMove CIterativeDeepening::search_nodes(const int64_t nodes) {
+SMove CIterativeDeepening::search_nodes(int64_t const nodes) {
     reset();
     assert(nodes > 0);
     depth_control.set_nodes(nodes);
     return search_common_entry_point();
 }
 
-SMove CIterativeDeepening::search_movetime(const int64_t movetime_ms) {
+SMove CIterativeDeepening::search_movetime(int64_t const movetime_ms) {
     reset();
     assert(movetime_ms > 0);
     depth_control.set_movetime_ms(movetime_ms);
@@ -55,11 +55,11 @@ SMove CIterativeDeepening::search_movetime(const int64_t movetime_ms) {
 }
 
 SMove CIterativeDeepening::search_time(
-        const int64_t white_time_milliseconds,
-        const int64_t black_time_milliseconds,
-        const int64_t white_increment_milliseconds,
-        const int64_t black_increment_milliseconds,
-        const int64_t moves_to_go) {
+        int64_t const white_time_milliseconds,
+        int64_t const black_time_milliseconds,
+        int64_t const white_increment_milliseconds,
+        int64_t const black_increment_milliseconds,
+        int64_t const moves_to_go) {
     reset();
     assert(white_time_milliseconds >= 0);
     assert(black_time_milliseconds >= 0);
@@ -150,7 +150,7 @@ SMove CIterativeDeepening::search_iterative() {
     return best_move;
 }
 
-SMove CIterativeDeepening::search_fixed_depth(int depth) {
+SMove CIterativeDeepening::search_fixed_depth(int const depth) {
         DEBUG_METHOD();
     // Top-level search
     //   * managing alpha-beta-windows, but no cutoffs here ("all-node")

@@ -19,17 +19,15 @@ class CSearch {
     // The latter one is for internal recursive calculations.
     int quiescence_negamax_entry_point(int const remaining_depth, int const distance_to_root, int alpha, int const beta);
     int quiescence_negamax_recursive_no_stalemate_detection(int const remaining_depth, int const distance_to_root, int alpha, int const beta);
-
-
   private:
-    int static_exchange_evaluation_negamax(const SSquare &target_square, int alpha, int const beta);
+    int static_exchange_evaluation_negamax(SSquare const &target_square, int alpha, int const beta);
   private:
     constexpr bool score_causes_beta_cutoff(int const score, int const beta) const;
     bool no_legal_moves() const;
   private:
     // For testing.
     // Returns SCORE_TECHNICAL_MIN in case of incorrect fen_position
-    int search_position(const std::string fen_position, int remaining_depth = 1);
+    int search_position(std::string const fen_position, int const remaining_depth = 1);
   private:
     // Minimax interface-functions. 
     // Used for the transition to negamax, still used for testing

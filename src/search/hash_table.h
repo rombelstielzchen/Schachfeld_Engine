@@ -10,7 +10,7 @@
 
 constexpr size_t minimum_hash_MB = 1;
 constexpr size_t maximum_hash_MB = 1024;
-constexpr size_t ONE_EGABYTE = 1000000;
+constexpr size_t ONE_EGABYTE = 1000 * 1000;
 static_assert(ONE_EGABYTE < (1 << 20));
 static_assert(ONE_EGABYTE > (1 << 19));
 
@@ -19,7 +19,7 @@ typedef size_t THashKey;
 #pragma pack(push)
 #pragma pack(1)
 
-typedef struct {
+struct SHashEntry {
     THashKey hash_key;
     int distance_to_root;
     int calculated_remaining_depth_in_plies;
@@ -27,7 +27,7 @@ typedef struct {
     int evaluation;
     bool is_cutoff_result;
     bool binary_age;
-} SHashEntry;
+};
 
 #pragma pack(pop)
 
@@ -38,10 +38,11 @@ class CHashTable {
     ~CHashTable();
   public:
     void clear_all_memory();
-    bool entry_found(THashKey hash_key) const;
-    int calculated_result(THashKey hash_key) const;
+    bool entry_found(THashKey const hash_key) const;
+    int calculated_result(THashKey const hash_key) const;
   public:
-    void store_great_cutoff_result(const THashKey hash_key, const SMove &best_move, const int evaluation, const int distance_to_root, int calculated_remaining_depth_in_plies);
+    void store_great_cutoff_result(THashKey const hash_key, SMove const &best_move, int const evaluation, int const distance_to_root, int const calculated_remaining_depth_in_plies);
+    // TODO: const below
     void store_mediocre_allnode_result(const THashKey hash_key, const SMove &best_move, const int evaluation, const int distance_to_root, int calculated_remaining_depth_in_plies);
     void store_quiescence_result(const THashKey hash_key, const int evaluation, const int distance_to_root);
   public:

@@ -100,15 +100,15 @@ static_assert(sizeof(TFile) == 1);
 static_assert(sizeof(TRank) == 1);
 
 // TODO: move structs?
-typedef struct {
+struct SSquare {
    TFile file;
    TRank rank;
-} SSquare;
+};
 
-typedef struct {
+struct SRectangle {
     SSquare bottom_left;
     SSquare top_right;
-} SRectangle;
+};
 
 static_assert(sizeof(SSquare) <= 2);
 
