@@ -15,9 +15,6 @@
 #include "../technical_functions/profiling.h"
 #include "../universal_chess_interface/command_interface.h"
 
-// TODO: remove as parameter
-constexpr int QUIESCENCE_DEPTH = 31;
-
 constexpr bool CSearch::score_causes_beta_cutoff(int const score, int const beta) const {
     return (score >= beta);
 }
@@ -28,7 +25,7 @@ int CSearch::alpha_beta_negamax__entry_point(int const remaining_depth, int cons
     // TODO: hash-handling maybe here, in case we hash top-level quiescence
     if (remaining_depth <= 0) {
         // No negamax-negation here. We did not yet make a move; still same side to act
-        int quiescence_evaluation = quiescence_negamax_entry_point(QUIESCENCE_DEPTH, distance_to_root, alpha, beta);
+        int quiescence_evaluation = quiescence_negamax_entry_point(distance_to_root, alpha, beta);
         // TODO: store quiescence-rsult, maybe depending on hash-fulll
         ///hash_table.store_quiescence_result(my_hash, quiescence_evaluation, distance_to_root);
         return quiescence_evaluation;
@@ -89,7 +86,7 @@ int CSearch::alpha_beta_negamax(int const remaining_depth, int const distance_to
             assert(alpha <= beta); 
             candidate_score = -alpha_beta_negamax(remaining_depth - 1, distance_to_root + 1, -beta, -alpha);
         } else {
-            candidate_score = -quiescence_negamax_entry_point(QUIESCENCE_DEPTH, distance_to_root + 1, -beta, -alpha);
+            candidate_score = -quiescence_negamax_entry_point(distance_to_root + 1, -beta, -alpha);
         }
         board.move_maker.unmake_move();
         if (candidate_score > best_score) {
@@ -124,14 +121,15 @@ int CSearch::alpha_beta_negamax(int const remaining_depth, int const distance_to
     return SCORE_STALEMATE;
 }
 
-int CSearch::quiescence_negamax_entry_point(int const remaining_depth, int const distance_to_root, int alpha, int const beta) {
-    assert(remaining_depth > 0);
+int CSearch::quiescence_negamax_entry_point(int const distance_to_root, int alpha, int const beta) {
     assert(distance_to_root > 0);
     assert(alpha <= beta);
-    int best_score = board.evaluator.nega_score();
-    if (score_causes_beta_cutoff(best_score, beta)) {
-        return best_score;
+    int const stand_pat_score = board.evaluator.nega_score();
+    if (score_causes_beta_cutoff(stand_pat_score, beta)) {
+        // TODO: sdtore hash?
+        return stand_pat_score;
     }
+    // TODO: reuse old hash!
     CMoveGenerator move_generator;
     // TODO: on the first level of quiescence we generate the moves twice
     move_generator.generate_captures();
@@ -140,21 +138,21 @@ int CSearch::quiescence_negamax_entry_point(int const remaining_depth, int const
         //!!!assert(score_causes_beta_cutoff(SCORE_ENEMY_KING_CAPTURED, beta));
         return SCORE_ENEMY_KING_CAPTURED;
     }
-    best_score = quiescence_negamax_recursive_no_stalemate_detection(remaining_depth, distance_to_root, alpha, beta);
+    int const quiescence_score = quiescence_negamax_recursive_no_stalemate_detection(distance_to_root, alpha, beta);
     // Quiescence assumes, that both players can stand pat / "sit out" if all else fails.
     // Therefore stalemate scores possible.
     // Mate score possible however, if the last regular move was illegal.
-    return best_score;
+    return quiescence_score;
 }
 
-int CSearch::quiescence_negamax_recursive_no_stalemate_detection(int const remaining_depth, int const distance_to_root, int alpha, int const beta) {
-    assert(remaining_depth > 0);
+int CSearch::quiescence_negamax_recursive_no_stalemate_detection(int const distance_to_root, int alpha, int const beta) {
     assert(distance_to_root > 0);
     assert(alpha <= beta);
-    int best_score = board.evaluator.nega_score();
-    if (score_causes_beta_cutoff(best_score, beta)) {
-        return best_score;
+    int const initial_score = board.evaluator.nega_score();
+    if (score_causes_beta_cutoff(initial_score, beta)) {
+        return initial_score;
     }
+    int best_score = initial_score;
     CMoveGenerator move_generator;
     move_generator.generate_captures();
     int const n_moves = move_generator.move_list.list_size();
@@ -165,13 +163,8 @@ int CSearch::quiescence_negamax_recursive_no_stalemate_detection(int const remai
         assert(is_any_capture(move_candidate));
         assert(move_candidate.potential_gain > 0);
         board.move_maker.make_move(move_candidate);
-        int candidate_score;
-        if (remaining_depth > 1) {
-                // TODO: _recursive below?
-            candidate_score = -quiescence_negamax_entry_point(remaining_depth - 1, distance_to_root + 1, -beta, -alpha);
-        } else {
-            candidate_score = static_exchange_evaluation_negamax(move_candidate.target, -beta, -alpha);
-        }
+        //!!!assert(board.evaluator.nega_score() > initial_score);
+        int const candidate_score = -quiescence_negamax_recursive_no_stalemate_detection(distance_to_root + 1, -beta, -alpha);
         board.move_maker.unmake_move();
         if (candidate_score > best_score) {
             if (score_causes_beta_cutoff(candidate_score, beta)) {
