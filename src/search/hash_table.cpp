@@ -120,11 +120,11 @@ inline bool CHashTable::may_overwrite(const THashKey hash_key, int distance_to_r
 }
 
 inline void CHashTable::store(const THashKey hash_key, const SMove &best_move, const int evaluation, bool is_cutoff_result, const int distance_to_root, int calculated_remaining_depth_in_plies) {
-    assert(move_in_range(best_move));
+    assert((move_in_range(best_move)) || is_null_move(best_move));
     [[maybe_unused]] constexpr int heuristic_max_depth_for_debugging = 64;
     assert(distance_to_root >= 0);
     assert(distance_to_root <= heuristic_max_depth_for_debugging);
-    assert(calculated_remaining_depth_in_plies > 0);
+    assert(calculated_remaining_depth_in_plies >= 0);
     assert(calculated_remaining_depth_in_plies <= heuristic_max_depth_for_debugging);
     size_t const index = hash_index(hash_key);
     data[index].hash_key = hash_key;

@@ -169,6 +169,9 @@ void CMoveList::integrate_killer(const int distance_to_root) {
 }
 
 void CMoveList::integrate_hash_move(const SMove hash_move) {
+///    if (is_null_move(hash_move)) {
+///        return;
+///    }
     assert(move_in_range(hash_move));
     size_t move_index = get_index(hash_move);
     if (move_index == MOVE_NOT_ON_LIST) {

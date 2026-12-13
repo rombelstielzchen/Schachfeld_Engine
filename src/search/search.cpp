@@ -62,7 +62,7 @@ int CSearch::alpha_beta_negamax(int const remaining_depth, int const distance_to
             }
         }
         SMove const hash_move = hash_table.get_best_move(my_hash);
-        assert(hash_move != NULL_MOVE);
+        assert(!is_null_move(hash_move));
         profiling.increment_if(2,  move_generator.move_list.move_on_list(hash_move), "hash-move on list");
         move_generator.move_list.integrate_hash_move(hash_move);
     }
@@ -129,19 +129,26 @@ int CSearch::quiescence_negamax_entry_point(int const distance_to_root, int alph
         // TODO: sdtore hash?
         return stand_pat_score;
     }
-    // TODO: reuse old hash!
+    THashKey const my_hash = board.get_hash();
+    if (hash_table.entry_found(my_hash)) {
+        [[maybe_unused]] int zero_additional_depth_required = 0;
+        assert(hash_table.calculated_deep_enough(my_hash, zero_additional_depth_required));
+        return hash_table.calculated_result(my_hash);
+    }
     CMoveGenerator move_generator;
     // TODO: on the first level of quiescence we generate the moves twice
     move_generator.generate_captures();
     if (move_generator.move_list.king_capture_on_list()) {
-        // Last move of regular search was  illegal.
-        //!!!assert(score_causes_beta_cutoff(SCORE_ENEMY_KING_CAPTURED, beta));
-        return SCORE_ENEMY_KING_CAPTURED;
+        constexpr int last_move_of_regular_search_was_illegal = SCORE_ENEMY_KING_CAPTURED; 
+        //!!!assert(score_causes_beta_cutoff(last_move_of_regular_search_was_illegal, beta));
+        return last_move_of_regular_search_was_illegal;
     }
     int const quiescence_score = quiescence_negamax_recursive_no_stalemate_detection(distance_to_root, alpha, beta);
     // Quiescence assumes, that both players can stand pat / "sit out" if all else fails.
     // Therefore stalemate scores possible.
     // Mate score possible however, if the last regular move was illegal.
+    // TODO: store such a result at all? Storing seems to slow sown the calculations by 50 %
+    ///hash_table.store_quiescence_result(my_hash, quiescence_score, distance_to_root);
     return quiescence_score;
 }
 
