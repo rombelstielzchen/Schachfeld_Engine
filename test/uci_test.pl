@@ -79,7 +79,7 @@ if ($selftest_chosen) {
     send_message('test');
 }
 for (my $j = 1; $j <= $n_repetitions; ++$j) {
-       print "Starting iteration $j of $n_repetitions\n";
+       print "=== Starting iteration $j of $n_repetitions ======================================\n";
        test_all();
 }
 close_engine();
